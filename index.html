@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Kalite Yükseltici</title>
+<meta name="description" content="Videoyu telefonunda 2K ya da 4K yap. Hiçbir yere yüklenmez.">
+<meta name="theme-color" content="#d9480f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d9480f'/%3E%3Cpath d='M32 14l16 18H38v18H26V32H16z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1b1b1a;--mu:#6b6a66;--ac:#d9480f;--acx:#fff;--bd:#e3e1da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222221;--tx:#f1f0ec;--mu:#a3a29c;--ac:#ff8a4c;--acx:#1b1b1a;--bd:#37362f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222221;--tx:#f1f0ec;--mu:#a3a29c;--ac:#ff8a4c;--acx:#1b1b1a;--bd:#37362f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mu);margin-bottom:8px;display:block}
+.pick{display:block;border:2px dashed var(--bd);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;word-break:break-all}
+.row{display:flex;gap:8px}
+.opt{flex:1;padding:12px 8px;border-radius:10px;border:1.5px solid var(--bd);background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.opt small{display:block;color:var(--mu);font-size:12px}
+.opt[aria-pressed="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font:600 16px inherit;font-family:inherit;cursor:pointer}
+.btn:disabled{opacity:.4}
+.btn.sec{background:transparent;color:var(--tx);border:1.5px solid var(--bd);margin-top:8px}
+canvas,video.pv{width:100%;height:auto;border-radius:10px;background:#000;display:block}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.mu{color:var(--mu);font-size:13px}
+.err{color:#c92a2a;font-size:14px;margin-top:8px}
+.hide{display:none}
+#note:not(:empty){margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ac) 10%,transparent);font-size:14px}
+#work canvas{max-height:56vh;width:auto;max-width:100%;margin:0 auto}
+video.pv{max-height:60vh}
+ul{padding-left:18px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Video Kalite Yükseltici</h1>
+<p class="sub">Videonu seç, 2K veya 4K’ya yükselt. Her şey telefonunda işlenir, hiçbir yere yüklenmez.</p>
+
+<div id="setup">
+  <div class="card hide" id="saved">
+    <div id="savedt" style="margin-bottom:10px;word-break:break-word"></div>
+    <button class="btn" id="cont">▶ Devam et</button>
+    <button class="btn sec" id="drop">Sil</button>
+  </div>
+  <div class="card">
+    <label class="pick"><input type="file" id="f" accept="video/*" hidden><span id="fn">📁 Video seç</span></label>
+  </div>
+  <div class="card">
+    <span class="lbl">Hedef çözünürlük</span>
+    <div class="row">
+      <button class="opt" data-h="1440" aria-pressed="false">2K<small>1440p</small></button>
+      <button class="opt" data-h="2160" aria-pressed="true">4K<small>2160p</small></button>
+    </div>
+    <span class="lbl" style="margin-top:14px">Keskinlik: <b id="shv">40</b></span>
+    <input type="range" id="sh" min="0" max="100" value="40">
+  </div>
+  <button class="btn" id="go" disabled>Başlat</button>
+  <div class="card" style="margin-top:14px">
+    <span class="lbl">Bilmen gerekenler</span>
+    <ul class="mu">
+      <li>Başlat’a bastıktan sonra başka uygulamaya geçebilir ya da ekranı kapatabilirsin. Sayfayı Chrome’da aç; telefon yine de durdurursa dönünce devam eder.</li>
+      <li>Bildirim çubuğunda ilerlemeyi gösteren bir medya bildirimi çıkar. İşlem onun sayesinde sürüyor, kapatma. Bitince kısa bir zil çalar.</li>
+      <li>Telefon işlemi durdurursa döndüğünde kaldığı yerden devam eder. Sekme kapansa bile sayfayı tekrar açınca “Devam et” çıkar.</li>
+      <li>Hız telefonuna bağlı. 2K, 4K’dan belirgin şekilde hızlıdır.</li>
+      <li>Yapay zeka detay eklemez; pikselleri büyütüp keskinleştirir. YouTube’da 4K yüklemenin asıl faydası, daha yüksek bitrate ile işlenmesidir.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="work" class="hide">
+  <div class="card">
+    <canvas id="cv" width="16" height="9"></canvas>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="mu" id="pt">Hazırlanıyor…</div>
+    <div id="note" role="status"></div>
+  </div>
+  <button class="btn sec" id="pause">Duraklat</button>
+  <button class="btn sec" id="cancel">İptal</button>
+</div>
+
+<div id="result" class="hide">
+  <div class="card">
+    <video class="pv" id="pv" controls playsinline></video>
+    <div class="mu" id="info" style="margin-top:8px"></div>
+  </div>
+  <button class="btn" id="save">💾 İndir</button>
+  <div class="mu" id="saveok" role="status" style="margin-top:8px"></div>
+  <button class="btn sec" id="again">Yeni video</button>
+</div>
+
+<div class="err" id="err"></div>
+</div>
+
+<script id="shared">
+// ---- Hem ana sayfa hem arka plan işçisi kullanır ----
+// Hedef boyut: kısa kenar H'ye, uzun kenar en fazla 16:9 karşılığına çıkar
+function fit(w,h,H){
+  const k=Math.min(H/Math.min(w,h),Math.round(H*16/9)/Math.max(w,h));
+  if(k<=1.001){const e=new Error("Bu video zaten "+w+"×"+h+". Bundan büyük bir hedef seçmelisin.");e.code="small";throw e}
+  return [Math.round(w*k/2)*2,Math.round(h*k/2)*2];
+}
+// Ekran kartında büyütme: 1) kaynakta kenar duyarlı keskinleştirme 2) bikübik (Catmull-Rom) büyütme
+// R: görüntünün saat yönünde kaç derece döneceği, a: keskinlik 0..1
+function makeGL(cv,R,a,keep){
+  const gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:!!keep,powerPreference:"high-performance"});
+  if(!gl)throw new Error("Bu cihazda WebGL açılamadı.");
+  if(gl.drawingBufferWidth!==cv.width||gl.drawingBufferHeight!==cv.height)throw new Error("Bu cihaz bu çözünürlüğü desteklemiyor. 2K’yı dene.");
+  const V="attribute vec2 p;varying vec2 t;uniform float f;uniform vec3 A,B;void main(){t=vec2(dot(A,vec3(p,1.)),dot(B,vec3(p,1.)));gl_Position=vec4(p.x*2.-1.,f*(p.y*2.-1.),0.,1.);}";
+  const H="precision highp float;varying vec2 t;uniform sampler2D u;uniform vec2 s;uniform float a;";
+  const SHARP=H+"void main(){vec2 d=1./s;vec3 c=texture2D(u,t).rgb,n=texture2D(u,t-vec2(0.,d.y)).rgb,m=texture2D(u,t+vec2(0.,d.y)).rgb,e=texture2D(u,t+vec2(d.x,0.)).rgb,w=texture2D(u,t-vec2(d.x,0.)).rgb;"
+    +"vec3 lo=min(c,min(min(n,m),min(e,w))),hi=max(c,max(max(n,m),max(e,w)));vec3 k=-.2*a*sqrt(clamp(min(lo,1.-hi)/max(hi,vec3(1e-4)),0.,1.));"
+    +"gl_FragColor=vec4(clamp((c+(n+m+e+w)*k)/(1.+4.*k),0.,1.),1.);}";
+  const CUBIC=H+"void main(){vec2 q=t*s,c=floor(q-.5)+.5,f=q-c;vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2;"
+    +"vec2 l=(c-1.)/s,m=(c+w2/w)/s,h=(c+2.)/s;"
+    +"vec4 r=vec4(texture2D(u,m).rgb,1.)*w.x*w.y+vec4(texture2D(u,vec2(l.x,m.y)).rgb,1.)*w0.x*w.y+vec4(texture2D(u,vec2(h.x,m.y)).rgb,1.)*w3.x*w.y+vec4(texture2D(u,vec2(m.x,l.y)).rgb,1.)*w.x*w0.y+vec4(texture2D(u,vec2(m.x,h.y)).rgb,1.)*w.x*w3.y;"
+    +"gl_FragColor=vec4(clamp(r.rgb/r.a,0.,1.),1.);}";
+  const prog=F=>{
+    const P=gl.createProgram();
+    for(const [k,src] of [[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);gl.attachShader(P,o)}
+    gl.bindAttribLocation(P,0,"p");gl.linkProgram(P);
+    if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error("Görüntü işleyici başlatılamadı.");
+    const U={};for(const n of ["f","A","B","s","a"])U[n]=gl.getUniformLocation(P,n);
+    return {P,U};
+  };
+  const p1=prog(SHARP),p2=prog(CUBIC);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+  const src=tex(),mid=tex(),fb=gl.createFramebuffer();
+  const M={0:[[1,0,0],[0,1,0]],90:[[0,1,0],[-1,0,1]],180:[[-1,0,1],[0,-1,1]],270:[[0,-1,1],[1,0,0]]}[R];
+  let sw=0,sh=0;
+  const go=(p,f,m)=>{gl.useProgram(p.P);gl.uniform1f(p.U.f,f);gl.uniform3fv(p.U.A,m[0]);gl.uniform3fv(p.U.B,m[1]);gl.uniform2f(p.U.s,sw,sh);gl.uniform1f(p.U.a,a);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+  return {draw(img,w,h){
+    if(w!==sw||h!==sh){
+      sw=w;sh=h;gl.bindTexture(gl.TEXTURE_2D,mid);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mid,0);
+    }
+    gl.bindTexture(gl.TEXTURE_2D,src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);go(p1,1,[[1,0,0],[0,1,0]]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+    gl.bindTexture(gl.TEXTURE_2D,mid);go(p2,-1,M);
+  }};
+}
+</script>
+<script type="text/plain" id="wk">
+// ---- Arka plan işçisi: MP4'ü aç, kareleri çöz, büyüt, yeniden kodla, MP4 olarak paketle ----
+const bad=m=>{const e=new Error(m);e.code="slow";return e};
+const wait=(ms,reg)=>new Promise(r=>{const t=setTimeout(r,ms);reg&&reg(()=>{clearTimeout(t);r()})});
+
+// Dosyayı pencere pencere okur, hepsini belleğe almaz
+function reader(file){
+  let a=0,buf=new Uint8Array(0);
+  return async(o,n)=>{
+    if(o<a||o+n>a+buf.length){buf=new Uint8Array(await file.slice(o,o+Math.max(n,4<<20)).arrayBuffer());a=o;if(buf.length<n)throw bad("Dosya eksik.")}
+    return buf.subarray(o-a,o-a+n);
+  };
+}
+
+const V=M=>{
+  const D=new DataView(M.buffer),u=o=>D.getUint32(o),i32=o=>D.getInt32(o),cc=o=>String.fromCharCode(M[o],M[o+1],M[o+2],M[o+3]);
+  const kids=(s,e)=>{const r=[];while(s+8<=e){let n=u(s);if(n===0)n=e-s;if(n<8||s+n>e)break;r.push({t:cc(s+4),s,b:s+8,e:s+n});s+=n}return r};
+  const get=(b,...path)=>{for(const t of path){b=b&&kids(b.b,b.e).find(x=>x.t===t)}return b};
+  return {M,D,u,i32,cc,kids,get};
+};
+// Parçalı MP4'te (bazı indirme araçları böyle kaydeder) kare listesi dosyaya dağılmıştır, topla
+async function frags(file,pos,tx){
+  const out=new Map();
+  while(pos+8<=file.size){
+    const h=new DataView(await file.slice(pos,pos+16).arrayBuffer());let n=h.getUint32(0);
+    if(n===1)n=Number(h.getBigUint64(8));else if(n===0)n=file.size-pos;
+    if(n<8)break;
+    if(h.getUint32(4)===0x6d6f6f66){
+      const F=V(new Uint8Array(await file.slice(pos,pos+n).arrayBuffer())),u=F.u;
+      for(const tf of F.kids(8,F.M.length).filter(x=>x.t==="traf")){
+        const q=F.get(tf,"tfhd"),fl=u(q.b)&0xffffff,id=u(q.b+4),d={...(tx.get(id)||{dur:0,size:0,fl:0})};let o=q.b+8,base=pos;
+        if(fl&1){base=Number(F.D.getBigUint64(o));o+=8}if(fl&2)o+=4;if(fl&8){d.dur=u(o);o+=4}if(fl&16){d.size=u(o);o+=4}if(fl&32)d.fl=u(o);
+        const S=out.get(id)||{off:[],size:[],dts:[],dur:[],cts:[],key:[],end:0};out.set(id,S);
+        const td=F.get(tf,"tfdt");let t=td?(F.M[td.b]?Number(F.D.getBigUint64(td.b+4)):u(td.b+4)):S.end,at=base;
+        for(const r of F.kids(tf.b,tf.e).filter(x=>x.t==="trun")){
+          const f=u(r.b)&0xffffff,c=u(r.b+4);let p=r.b+8,first=null;
+          if(f&1){at=base+F.i32(p);p+=4}if(f&4){first=u(p);p+=4}
+          for(let i=0;i<c;i++){
+            let du=d.dur,sz=d.size,g=i===0&&first!==null?first:d.fl,ct=0;
+            if(f&0x100){du=u(p);p+=4}if(f&0x200){sz=u(p);p+=4}if(f&0x400){g=u(p);p+=4}if(f&0x800){ct=F.i32(p);p+=4}
+            S.off.push(at);S.size.push(sz);S.dts.push(t);S.dur.push(du);S.cts.push(ct);S.key.push(g&0x10000?0:1);at+=sz;t+=du;
+          }
+        }
+        S.end=t;
+      }
+    }
+    pos+=n;
+  }
+  return out;
+}
+
+async function openMp4(file){
+  let pos=0,M=null;
+  while(pos+8<=file.size&&!M){
+    const h=new DataView(await file.slice(pos,pos+16).arrayBuffer());
+    const t=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+    if(pos===0&&!/^(ftyp|moov|mdat|free|skip|wide)$/.test(t))throw bad("MP4 değil.");
+    let n=h.getUint32(0);if(n===1)n=Number(h.getBigUint64(8));else if(n===0)n=file.size-pos;
+    if(n<8)break;
+    if(t==="moov")M=new Uint8Array(await file.slice(pos,pos+n).arrayBuffer());
+    pos+=n;
+  }
+  if(!M)throw bad("Video bilgisi bulunamadı.");
+  const {D,u,i32,cc,kids,get}=V(M);
+  const root={b:8,e:M.length},mvhd=get(root,"mvhd"),mts=u(mvhd.b+(M[mvhd.b]?20:12));
+  const mx=get(root,"mvex");let fr=null;
+  if(mx){const tx=new Map(kids(mx.b,mx.e).filter(x=>x.t==="trex").map(x=>[u(x.b+4),{dur:u(x.b+12),size:u(x.b+16),fl:u(x.b+20)}]));fr=await frags(file,pos,tx)}
+  const tracks={};
+  for(const k of kids(root.b,root.e).filter(x=>x.t==="trak")){
+    const hd=get(k,"mdia","hdlr"),st=get(k,"mdia","minf","stbl"),type=hd&&cc(hd.b+8);
+    if(!st||!/^(vide|soun)$/.test(type)||tracks[type])continue;
+    const T={box:k,type},g=t=>get(st,t),sz=g("stsz"),co=g("stco")||g("co64"),sc=g("stsc"),tt=g("stts"),ct=g("ctts"),ss=g("stss"),sd=g("stsd");
+    const tk=get(k,"tkhd"),v1=M[tk.b]?12:0;T.id=u(tk.b+12+(v1?8:0));
+    const fs=fr&&fr.get(T.id),n=T.n=fs?fs.off.length:sz?u(sz.b+8):0;if(!n||!co||!sc)continue;
+    if(n>3e6||u(sd.b+4)!==1)throw bad("Alışılmadık dosya yapısı.");
+    const md=get(k,"mdia","mdhd");T.ts=u(md.b+(M[md.b]?20:12));
+    const m=tk.b+40+v1;T.rot=i32(m+4)>0?90:i32(m+4)<0?270:i32(m)<0?180:0;
+    T.w=u(m+36)>>>16;T.h=u(m+40)>>>16;
+    T.sd=sd.b+8;T.fmt=cc(T.sd+4);T.sde=T.sd+u(T.sd);
+    if(fs){for(const x of ["off","size","dts","dur","cts"])T[x]=Float64Array.from(fs[x]);T.key=Uint8Array.from(fs.key);T.frag=true}
+    else{// örnek tabloları
+    T.size=new Float64Array(n);const fix=u(sz.b+4);for(let i=0;i<n;i++)T.size[i]=fix||u(sz.b+12+i*4);
+    T.off=new Float64Array(n);
+    const nc=u(co.b+4),big=co.t==="co64",ns=u(sc.b+4);let si=0,j=0;
+    for(let c=0;c<nc&&si<n;c++){
+      while(j+1<ns&&u(sc.b+8+(j+1)*12)<=c+1)j++;
+      if(u(sc.b+16+j*12)!==1)throw bad("Alışılmadık dosya yapısı.");
+      let o=big?Number(D.getBigUint64(co.b+8+c*8)):u(co.b+8+c*4);
+      for(let q=u(sc.b+12+j*12);q-->0&&si<n;si++){T.off[si]=o;o+=T.size[si]}
+    }
+    T.dts=new Float64Array(n);T.dur=new Float64Array(n);let d=0;si=0;
+    for(let i=0,c=u(tt.b+4);i<c;i++)for(let q=u(tt.b+8+i*8),x=u(tt.b+12+i*8);q-->0&&si<n;si++){T.dts[si]=d;T.dur[si]=x;d+=x}
+    T.cts=new Float64Array(n);si=0;
+    if(ct)for(let i=0,c=u(ct.b+4);i<c;i++)for(let q=u(ct.b+8+i*8),x=i32(ct.b+12+i*8);q-->0&&si<n;)T.cts[si++]=x;
+    T.key=new Uint8Array(n);if(ss)for(let i=0,c=u(ss.b+4);i<c;i++)T.key[u(ss.b+8+i*4)-1]=1;else T.key.fill(1);
+    }
+    // kırpma / kaydırma bilgisi
+    T.skip=0;T.lead=0;T.len=Infinity;const el=get(k,"edts","elst");
+    if(el){let real=0;const v=M[el.b];
+      for(let i=0,c=u(el.b+4);i<c;i++){const o=el.b+8+i*(v?20:12),dur=v?Number(D.getBigUint64(o)):u(o),mt=v?Number(D.getBigInt64(o+8)):i32(o+4);
+        if(mt<0)T.lead+=dur/mts;else{if(real++&&type==="vide")throw bad("Kesikli kurgu listesi.");T.skip=mt;if(dur)T.len=dur/mts}}}
+    tracks[type]=T;
+  }
+  const v=tracks.vide;if(!v)throw bad("Görüntü bulunamadı.");
+  if(!v.w||!v.h){v.w=D.getUint16(v.sd+32);v.h=D.getUint16(v.sd+34)}
+  // çözücü ayarı
+  const cf=kids(v.sd+86,v.sde),c=t=>cf.find(x=>x.t===t),h2=x=>x.toString(16).padStart(2,"0"),cfg={optimizeForLatency:false};
+  let x;
+  if(/^avc/.test(v.fmt)&&(x=c("avcC"))){cfg.codec="avc1."+h2(M[x.b+1])+h2(M[x.b+2])+h2(M[x.b+3]);cfg.description=M.slice(x.b,x.e)}
+  else if(/^h(vc|ev)1$/.test(v.fmt)&&(x=c("hvcC"))){
+    let rev=0,f=u(x.b+2);for(let i=0;i<32;i++)if(f&(1<<i))rev|=1<<(31-i);
+    const p=M[x.b+1],con=[...M.subarray(x.b+6,x.b+12)];while(con.length&&!con[con.length-1])con.pop();
+    cfg.codec=v.fmt+"."+["","A","B","C"][p>>6]+(p&31)+"."+(rev>>>0).toString(16)+"."+(p&32?"H":"L")+M[x.b+12]+con.map(q=>"."+q.toString(16)).join("");
+    cfg.description=M.slice(x.b,x.e)}
+  else if(v.fmt==="vp09"&&(x=c("vpcC"))){const d2=q=>String(q).padStart(2,"0");cfg.codec="vp09."+d2(M[x.b+4])+"."+d2(M[x.b+5])+"."+d2(M[x.b+6]>>4)}
+  else if(v.fmt==="av01"&&(x=c("av1C"))){const q=M[x.b+1],r=M[x.b+2];cfg.codec="av01."+(q>>5)+"."+String(q&31).padStart(2,"0")+(r&128?"H":"M")+"."+(r&64?(r&32?"12":"10"):"08")}
+  else throw bad("Görüntü biçimi: "+v.fmt);
+  if(!(await VideoDecoder.isConfigSupported(cfg)).supported)throw bad("Çözücü yok: "+cfg.codec);
+  // mikrosaniye cinsinden gösterim zamanları
+  v.pts=new Float64Array(v.n);let end=0;
+  for(let i=0;i<v.n;i++){const p=(v.dts[i]+v.cts[i]-v.skip)/v.ts;v.pts[i]=Math.round((p+v.lead)*1e6);if(p<v.len)end=Math.max(end,p+v.dur[i]/v.ts+v.lead)}
+  v.end=Math.round(Math.min(end,v.len+v.lead)*1e6);v.cfg=cfg;
+  return {M,D,kids,v,a:tracks.soun,mvhd,mts};
+}
+
+// ---- MP4 yazıcı ----
+const te=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+const cat=a=>{let n=0;for(const x of a)n+=x.length;const r=new Uint8Array(n);n=0;for(const x of a){r.set(x,n);n+=x.length}return r};
+const u32=a=>{const r=new Uint8Array(a.length*4),d=new DataView(r.buffer);for(let i=0;i<a.length;i++)d.setUint32(i*4,a[i]>>>0);return r};
+const u16=a=>{const r=new Uint8Array(a.length*2);a.forEach((x,i)=>{r[i*2]=x>>8;r[i*2+1]=x&255});return r};
+const box=(t,...p)=>{const b=cat(p);return cat([u32([b.length+8]),te(t),b])};
+const full=(t,v,f,...p)=>box(t,u32([(v<<24)|f]),...p);
+const runs=a=>{const r=[];let n=0;for(const x of a){if(n&&r[r.length-1]===x)r[r.length-2]++;else{r.push(1,x);n++}}return cat([u32([n]),u32(r)])};
+const offs=o=>o.length&&o[o.length-1]>4294967295?full("co64",0,0,u32([o.length]),u32(o.flatMap(x=>[Math.floor(x/4294967296),x%4294967296]))):full("stco",0,0,u32([o.length]),u32(o));
+const stsc=c=>{const r=[];c.forEach((n,i)=>{if(!i||c[i-1]!==n)r.push(i+1,n,1)});return full("stsc",0,0,u32([r.length/3]),u32(r))};
+
+async function mux(file,S,gops,c,desc,cs){
+  const {M,D,v,a}=S,T=v.ts<=5e5?v.ts:90000;
+  const all=gops.flatMap(g=>g.f),t0=all.reduce((m,f)=>Math.min(m,f.t),Infinity);
+  const pts=all.map((f,i)=>f.t===t0?0:Math.round(f.t*T/1e6)),dts=[...pts].sort((x,y)=>x-y);
+  const endT=Math.max(dts[dts.length-1]+1,Math.round(v.end*T/1e6)),dur=dts.map((d,i)=>(i+1<dts.length?dts[i+1]:endT)-d);
+  const ct=pts.map((p,i)=>p-dts[i]),keys=[];all.forEach((f,i)=>f.k&&keys.push(i+1));
+  // sesi yeniden kodlamadan, bire bir kopyala; görüntüyle 2 sn'lik dilimler halinde sırala
+  const body=[],lenV=[],lenA=[],nA=[];
+  const rd=a&&reader(file);let j=0;
+  for(let i=0;i<gops.length;i++){
+    body.push(gops[i].blob);lenV.push(gops[i].blob.size);
+    if(!a)continue;
+    const lim=i+1<gops.length?gops[i+1].f[0].t/1e6:Infinity,p=[];let n=0;
+    for(;j<a.n&&(a.dts[j]-a.skip)/a.ts+a.lead<lim;j++){p.push((await rd(a.off[j],a.size[j])).slice());n+=a.size[j]}
+    const b=new Blob(p);body.push(b);lenA.push(n);nA.push(p.length);
+  }
+  const aEnd=a?a.dts[a.n-1]+a.dur[a.n-1]:0,aMd=a?Math.round((aEnd-a.skip)/a.ts*S.mts):0;
+  const mv=M.slice(S.mvhd.s,S.mvhd.e),vid=a&&a.id===1?2:1,md=Math.round(endT/T*S.mts);
+  new DataView(mv.buffer).setUint32(mv.length-4,(a?Math.max(a.id,vid):vid)+1);
+  if(!mv[8])new DataView(mv.buffer).setUint32(24,Math.max(md,aMd));
+  const R=c.rot===90?[0,65536,0,-65536,0,0,c.h*65536,0,1073741824]:[65536,0,0,0,65536,0,0,0,1073741824];
+  const P={bt709:1,bt470bg:5,smpte170m:6,"bt2020-ncl":9},mx=cs&&P[cs.matrix];
+  const colr=mx?box("colr",te("nclx"),u16([1,1,mx]),new Uint8Array([cs.fullRange?128:0])):new Uint8Array(0);
+  const entry=box("avc1",new Uint8Array(6),u16([1]),new Uint8Array(16),u16([c.w,c.h]),u32([4718592,4718592,0]),u16([1]),new Uint8Array(32),u16([24,65535]),box("avcC",desc),colr);
+  const clone=(b,oa)=>{
+    const p=[];
+    for(const k of S.kids(b.b,b.e)){
+      if(/^(stsc|stco|co64|stts|stsz|stz2|udta|tref|saio|saiz|meta)$/.test(k.t))continue;
+      if(a.frag){// parçalı dosyada süreler 0 yazılıdır, gerçeğini koy
+        const o={tkhd:[28,aMd],mdhd:[24,aEnd]}[k.t];
+        if(o&&!M[k.b]){const q=M.slice(k.s,k.e);new DataView(q.buffer).setUint32(o[0],o[1]);p.push(q);continue}
+        if(k.t==="edts"){const le=Math.round(a.lead*S.mts);p.push(box("edts",full("elst",0,0,u32([le?2:1]),...(le?[u32([le,4294967295,65536])]:[]),u32([aMd,a.skip,65536]))));continue}
+      }
+      p.push(/^(mdia|minf|stbl)$/.test(k.t)?clone(k,oa):M.subarray(k.s,k.e));
+    }
+    if(b.t==="stbl")p.push(full("stts",0,0,runs(a.dur)),full("stsz",0,0,u32([0,a.n]),u32(a.size)),stsc(nA.filter(Boolean)),offs(oa.filter((_,i)=>nA[i])));
+    return box(b.t,...p);
+  };
+  const moov=base=>{
+    const ov=[],oa=[];let o=base;
+    lenV.forEach((n,i)=>{ov.push(o);o+=n;if(a){oa.push(o);o+=lenA[i]}});
+    return box("moov",mv,box("trak",
+      full("tkhd",0,3,u32([0,0,vid,0,md,0,0,0,0]),u32(R),u32([c.w*65536,c.h*65536])),
+      box("mdia",full("mdhd",0,0,u32([0,0,T,endT]),u16([0x55c4,0])),full("hdlr",0,0,u32([0]),te("vide"),new Uint8Array(12),te("VideoHandler\0")),
+        box("minf",full("vmhd",0,1,new Uint8Array(8)),box("dinf",full("dref",0,0,u32([1]),full("url ",0,1))),
+          box("stbl",full("stsd",0,0,u32([1]),entry),full("stts",0,0,runs(dur)),...(ct.some(x=>x)?[full("ctts",1,0,runs(ct))]:[]),
+            full("stss",0,0,u32([keys.length]),u32(keys)),stsc(gops.map(g=>g.f.length)),full("stsz",0,0,u32([0,all.length]),u32(all.map(f=>f.n))),offs(ov))))),
+      ...(a?[clone(a.box,oa)]:[]));
+  };
+  const ftyp=box("ftyp",te("isom"),u32([512]),te("isomiso2avc1mp41"));
+  const sum=lenV.reduce((x,y)=>x+y,0)+lenA.reduce((x,y)=>x+y,0);
+  let m=moov(0),base=ftyp.length+m.length+16;m=moov(base+(sum>4e9?4294967296:0));if(sum>4e9){base=ftyp.length+m.length+16;m=moov(base)}else m=moov(base);
+  const hd=new Uint8Array(16),dv=new DataView(hd.buffer);dv.setUint32(0,1);hd.set(te("mdat"),4);dv.setBigUint64(8,BigInt(sum+16));
+  return new Blob([ftyp,m,hd,...body],{type:"video/mp4"});
+}
+
+// ---- Asıl iş ----
+let visible=true;
+async function work({file,H,sharp,st}){
+  const S=await openMp4(file),{v}=S,side=v.rot%180!==0;
+  const [W,HH]=side?fit(v.h,v.w,H):fit(v.w,v.h,H);
+  const fps=Math.min(120,Math.max(1,v.n/((v.dts[v.n-1]+v.dur[v.n-1])/v.ts))),sec=v.end/1e6;
+  let rate=(H>=2160?36e6:18e6)*(fps>40?1.4:1);rate=Math.round(rate);
+  const has=st&&st.gops.length,cands=has?[st.cand]:[],dims=[{w:W,h:HH,rot:0}];if(HH>W)dims.push({w:HH,h:W,rot:90});// dikey 4K'yı kabul etmeyen telefonda kamera gibi yan kaydet
+  if(!has)for(const hw of ["prefer-hardware","no-preference"])for(const d of dims)for(const p of ["6400","4d00","4200"]){
+    const cfg={codec:"avc1."+p+(fps>31?"34":"33"),width:d.w,height:d.h,bitrate:rate,framerate:Math.round(fps*1000)/1000,bitrateMode:"variable",latencyMode:"quality",hardwareAcceleration:hw,avc:{format:"avc"}};
+    try{if((await VideoEncoder.isConfigSupported(cfg)).supported)cands.push({...d,cfg,hw})}catch(e){}
+  }
+  if(!cands.length)throw bad("Bu telefonun kodlayıcısı "+W+"×"+HH+" desteklemiyor.");
+  postMessage({start:1,w:W,h:HH,sec,hw:cands[0].hw==="prefer-hardware"});
+
+  const gops=has?st.gops:[];let pend=[],desc=has?st.desc:null,cs=has?st.cs:null,resume=has?st.next:-Infinity,ci=0,fails=0,total=0,proved=!!has,lastP=0,lastI=0;
+  const read=reader(file);
+  const commit=next=>{
+    if(!pend.length)return;
+    const g={blob:new Blob(pend.map(x=>x.b)),f:pend.map(x=>({t:x.t,k:x.k,n:x.b.length}))};pend=[];gops.push(g);
+    const {w,h,rot,cfg,hw}=cands[ci];postMessage({gop:g,i:gops.length-1,st:{cand:{w,h,rot,cfg,hw},desc,cs,next,complete:next===undefined}});
+  };
+
+  // resume'dan sona kadar işler. Telefon kodlayıcıyı elimizden alırsa hata verir, dışarıda kaldığı yerden tekrar çağrılır.
+  async function pass(c){
+    let err=null,wake=null,moved=0;const q=[];
+    const kick=()=>{const w=wake;wake=null;w&&w()},fail=e=>{err=err||e;kick()};
+    const cv=new OffscreenCanvas(c.w,c.h);cv.addEventListener("webglcontextlost",()=>fail(new Error("webgl")));
+    const gl=makeGL(cv,(v.rot-c.rot+360)%360,sharp);
+    const enc=new VideoEncoder({error:fail,output:(ch,meta)=>{
+      const dc=meta&&meta.decoderConfig;
+      if(dc&&dc.description){
+        const d=new Uint8Array(ArrayBuffer.isView(dc.description)?dc.description.buffer.slice(dc.description.byteOffset,dc.description.byteOffset+dc.description.byteLength):dc.description.slice(0));
+        if(desc&&gops.length&&(d.length!==desc.length||d.some((x,i)=>x!==desc[i]))){gops.length=0;pend=[];resume=-Infinity;desc=null;postMessage({reset:1});return fail(new Error("desc"))}
+        desc=d;if(dc.colorSpace)cs={matrix:dc.colorSpace.matrix,fullRange:!!dc.colorSpace.fullRange};
+      }
+      if(err)return;
+      const b=new Uint8Array(ch.byteLength);ch.copyTo(b);
+      proved=true;if(ch.type==="key")commit(ch.timestamp);
+      pend.push({t:ch.timestamp,k:ch.type==="key",b});moved++;kick();
+    }});
+    const dec=new VideoDecoder({error:fail,output:f=>{moved++;if(f.timestamp<0||f.timestamp<resume||f.timestamp>=v.end)f.close();else q.push(f);kick()}});
+    let was=-1,idle=0;const dog=setInterval(()=>{if(moved!==was){was=moved;idle=0}else if(++idle>12)fail(new Error("takıldı"))},1000);
+    try{
+      enc.configure(c.cfg);dec.configure(v.cfg);enc.ondequeue=dec.ondequeue=kick;
+      let i=0;for(let k=0;k<v.n;k++)if(v.key[k]&&(k===0||v.pts[k]<=resume))i=k;
+      let key=-Infinity,flushing=false,flushed=false;
+      for(;;){
+        if(err)throw err;
+        let did=false;
+        if(q.length&&enc.encodeQueueSize<3){
+          const f=q.shift(),t=f.timestamp;
+          try{gl.draw(f,f.displayWidth,f.displayHeight)}finally{f.close()}
+          const o=new VideoFrame(cv,{timestamp:t,alpha:"discard"}),k=t-key>=2e6;if(k)key=t;
+          const now=performance.now();
+          if(visible&&now-lastI>700){lastI=now;const s=Math.min(1,560/Math.max(c.w,c.h));createImageBitmap(o,{resizeWidth:Math.round(c.w*s),resizeHeight:Math.round(c.h*s)}).then(b=>postMessage({img:b,rot:c.rot},[b]),()=>{})}
+          enc.encode(o,{keyFrame:k});o.close();did=true;
+          if(now-lastP>300){lastP=now;postMessage({p:Math.min(.999,t/v.end)})}
+        }
+        if(i<v.n){
+          if(dec.decodeQueueSize<5&&q.length<4){
+            dec.decode(new EncodedVideoChunk({type:v.key[i]?"key":"delta",timestamp:v.pts[i],data:await read(v.off[i],v.size[i])}));i++;did=true}
+        }else if(!flushing){flushing=did=true;dec.flush().then(()=>{flushed=true;kick()},fail)}
+        if(flushed&&!q.length)break;
+        if(!did)await wait(200,w=>wake=w);
+      }
+      await enc.flush();if(err)throw err;
+    }finally{
+      clearInterval(dog);err=err||new Error("bitti");q.forEach(f=>f.close());
+      for(const x of [dec,enc])try{x.state!=="closed"&&x.close()}catch(e){}
+    }
+  }
+  if(has)postMessage({p:Math.min(.999,Math.max(0,resume)/v.end||.999)});
+  if(!(has&&st.complete))for(;;){
+    const had=gops.length;
+    try{await pass(cands[ci]);commit();break}
+    catch(e){
+      if(pend.length)resume=pend[0].t;pend=[];
+      if(!visible){await wait(3000);continue}// arka plandayken telefon izin vermiyorsa pes etme, tekrar dene
+      if(++total>60)throw e;
+      fails=gops.length>had?0:fails+1;
+      if(fails>=2&&!proved){fails=0;if(++ci>=cands.length)throw bad(String(e&&e.message||e))}
+      if(fails>=6)throw e;
+      postMessage({retry:1});await wait(400);
+    }
+  }
+  if(!gops.length||!desc)throw bad("Kare üretilemedi.");
+  postMessage({p:1});
+  const blob=await mux(file,S,gops,cands[ci],desc,cs);
+  postMessage({done:blob,w:W,h:HH});
+}
+onmessage=e=>{
+  if("visible" in e.data){visible=e.data.visible;return}
+  work(e.data).catch(x=>postMessage({err:x&&x.message||"Bilinmeyen hata",code:x&&x.code}));
+};
+</script>
+<script>
+const $=s=>document.querySelector(s);
+let file=null,H=2160,outBlob=null,outName="",job=null;
+const show=id=>["setup","work","result"].forEach(x=>$("#"+x).classList.toggle("hide",x!==id));
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const pct=p=>"%"+Math.floor(p*100);
+
+$("#f").onchange=e=>{file=e.target.files[0]||file;if(file){$("#fn").textContent="🎬 "+file.name;$("#go").disabled=false}};
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));H=+b.dataset.h;
+});
+$("#sh").oninput=e=>$("#shv").textContent=e.target.value;
+$("#cancel").onclick=()=>job&&job.cancel();
+$("#pause").onclick=()=>job&&job.toggle&&job.toggle();
+$("#again").onclick=()=>{$("#err").textContent="";store.clear();show("setup")};
+const held=(on,msg)=>{const b=$("#pause");b.textContent=on?"▶ Devam et":"Duraklat";b.classList.toggle("sec",!on);if(msg!==undefined)$("#note").textContent=msg};
+
+// ---- Yarım kalan iş telefonda saklanır: sekme kapansa ya da yenilense de devam edilebilir ----
+const store={
+  d:null,
+  async tx(mode,fn){
+    try{
+      this.d=this.d||await new Promise((ok,no)=>{const r=indexedDB.open("video-kalite",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+      return await new Promise((ok,no)=>{const t=this.d.transaction("s",mode),r=fn(t.objectStore("s"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)});
+    }catch(e){return null}
+  },
+  begin(opt){return this.tx("readwrite",s=>{s.clear();if(opt.file.size<6e8)s.put(opt,"job")})},
+  gop(i,g,st){return this.tx("readwrite",s=>{s.put(g,"g"+String(i).padStart(6,"0"));s.put(st,"st")})},
+  clear(){$("#saved").classList.add("hide");return this.tx("readwrite",s=>s.clear())},
+  async load(){
+    if(await this.tx("readonly",s=>s.get("saved"))){this.clear();return null}
+    const opt=await this.tx("readonly",s=>s.get("job")),st=await this.tx("readonly",s=>s.get("st"));if(!opt||!st)return null;
+    const gops=await this.tx("readonly",s=>s.getAll(IDBKeyRange.bound("g","h")));return gops&&gops.length?{opt,st:{...st,gops}}:null;
+  }
+};
+
+$("#save").onclick=()=>{
+  const a=document.createElement("a");a.href=$("#pv").src;a.download=outName;document.body.append(a);a.click();a.remove();
+  $("#saveok").textContent="İndiriliyor. Bitince Galeri’de ya da Dosyalar > İndirilenler’de bulursun.";
+  store.tx("readwrite",s=>s.put(1,"saved"));
+};
+
+// ---- Arka planda uyutulmamak için: duyulmayacak kadar kısık bir ses çalar.
+// Telefon sayfayı "medya çalıyor" sayar, bildirim çubuğunda ilerleme görünür. ----
+const wav=(sec,fn)=>{
+  const r=8000,n=r*sec,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");b.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+  b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,"data");b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)b.setInt16(44+i*2,fn(i/r)*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+};
+const keep={
+  a:null,on:false,
+  start(){
+    if(!this.a){this.a=new Audio();this.hum=wav(10,t=>.0016*Math.sin(2*Math.PI*40*t));this.ding=wav(6,t=>[[0,880],[.18,1320]].reduce((s,[d,f])=>s+(t>d?.22*Math.exp(-(t-d)*6)*Math.sin(2*Math.PI*f*(t-d)):0),0))}
+    this.on=true;this.a.loop=true;this.a.src=this.hum;this.a.play().catch(()=>{});
+  },
+  resume(){if(this.on&&this.a.paused)this.a.play().catch(()=>{})},
+  text(t){try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:file?file.name:"",album:"Video Kalite Yükseltici"})}catch(e){}},
+  stop(ok){this.on=false;if(!this.a)return;this.a.pause();if(ok){this.a.loop=false;this.a.src=this.ding;this.a.play().catch(()=>{});this.text("Hazır ✓ İndirmek için dön")}else try{navigator.mediaSession.metadata=null}catch(e){}}
+};
+
+let P=0,away=null,lock=null,fastMode=true;
+const wake=async()=>{try{if(job&&!document.hidden)lock=await navigator.wakeLock.request("screen")}catch(e){}};
+document.addEventListener("visibilitychange",()=>{
+  if(!job)return;
+  if(job.visible)job.visible(!document.hidden);
+  if(document.hidden){away={p:P,t:Date.now()};return}
+  const quiet=keep.on&&keep.a.paused;keep.resume();wake();
+  const a=away;away=null;
+  if(a&&fastMode&&Date.now()-a.t>4000)setTimeout(()=>{
+    $("#note").textContent=P>a.p+.003?"✓ Sen yokken çalıştı: "+pct(a.p)+" → "+pct(P):"Telefon sen yokken işlemi durdurdu, kaldığı yerden devam ediyor."+(quiet?" (Başka bir uygulama ses açınca koruma kapanmış.)":"");
+  },500);
+});
+
+let ema=0,last=null,lastText=0;
+function progress(p,sec,size){
+  const now=performance.now();P=p;
+  if(last&&now-last.t<4000&&p>last.p){const s=(p-last.p)*sec/((now-last.t)/1000);ema=ema?ema*.93+s*.07:s}
+  last={p,t:now};
+  $("#pb").style.width=(p*100).toFixed(1)+"%";
+  $("#pt").textContent=pct(p)+(ema&&p>.01?" · kalan "+fmt((1-p)*sec/ema)+" · "+ema.toFixed(1)+"x hız":"")+" · "+size;
+  if(now-lastText>2000){lastText=now;keep.text(pct(p)+" · "+(H>=2160?"4K":"2K")+" yapılıyor")}
+}
+const canvas=()=>{const c=document.createElement("canvas");c.id="cv";c.width=16;c.height=9;$("#cv").replaceWith(c);return c};
+
+// Hızlı mod: videoyu oynatmadan, arka plan işçisinde. Biten parçalar burada (st) birikir;
+// işçi takılırsa ya da telefon durdurursa yenisi açılır ve kaldığı yerden sürer.
+function fast(opt,st){
+  return new Promise((ok,no)=>{
+    const code=(m,c)=>Object.assign(new Error(m),{code:c});
+    if(!(self.VideoEncoder&&self.VideoDecoder&&self.OffscreenCanvas&&self.Worker))return no(code("tarayıcı desteklemiyor","slow"));
+    const url=URL.createObjectURL(new Blob([$("#shared").textContent,$("#wk").textContent],{type:"text/javascript"}));
+    const cv=canvas(),x=cv.getContext("2d");
+    let w=null,sec=1,size="",beat=0,back=-1e9,tries=0,paused=false,later=false,packing=false;
+    st=st||{gops:[]};
+    const kill=()=>{if(w){w.onmessage=w.onerror=null;w.terminate();w=null}};
+    const end=()=>{kill();clearInterval(tm);URL.revokeObjectURL(url)};
+    const hold=m=>{kill();paused=true;held(true,m);keep.text("Duraklatıldı · "+pct(P))};
+    const boot=()=>{
+      kill();paused=later=packing=false;held(false);last=null;beat=performance.now();
+      w=new Worker(url);w.onerror=e=>trouble(code(e.message||"işçi hatası","slow"));w.onmessage=on;
+      w.postMessage({visible:!document.hidden});w.postMessage({...opt,st});
+    };
+    // Hata: iş ilerlemişse atma, "Devam et" ile beklet; arka plandaysa dönünce kendiliğinden dene
+    const trouble=e=>{
+      if(document.hidden){hold("");later=true;return}
+      if(st.gops.length)return hold("İşlem durdu ("+e.message+"). Devam et’e bas, "+pct(P)+"’den sürer.");
+      end();no(e);
+    };
+    const on=({data:m})=>{
+      beat=performance.now();
+      if(m.start){sec=m.sec;size=m.w+"×"+m.h+" · hızlı mod";const s=Math.min(1,560/Math.max(m.w,m.h));if(cv.width!==Math.round(m.w*s)){cv.width=Math.round(m.w*s);cv.height=Math.round(m.h*s)}if(!m.hw&&!st.gops.length)$("#note").textContent="Bu telefonda donanım hızlandırma bu boyutta kapalı, biraz yavaş olabilir."}
+      else if(m.gop){st.gops[m.i]=m.gop;Object.assign(st,m.st);tries=0;store.gop(m.i,m.gop,m.st)}
+      else if(m.reset){st.gops=[];store.begin(opt)}
+      else if(m.img){x.save();if(m.rot===90){x.translate(cv.width,0);x.rotate(Math.PI/2);x.drawImage(m.img,0,0,cv.height,cv.width)}else x.drawImage(m.img,0,0,cv.width,cv.height);x.restore();m.img.close()}
+      else if("p" in m){if(m.p===1){packing=true;$("#pt").textContent="Paketleniyor…"}else progress(m.p,sec,size)}
+      else if(m.done){end();ok({blob:m.done,ext:"mp4"})}
+      else if(m.err)trouble(code(m.err,m.code||"fail"));
+    };
+    // Ekran açıkken ilerleme durduysa işçiyi yenile
+    const tm=setInterval(()=>{
+      if(!w||document.hidden||packing)return;
+      const now=performance.now();if(now-beat<(now-back<15000?4000:20000))return;
+      if(++tries>3)hold("İşlem ilerlemiyor. Devam et’e bas; yine takılırsa 2K seç.");else{back=now;boot()}
+    },1000);
+    job={
+      cancel(){end();no(code("iptal","cancel"))},
+      toggle(){if(paused){tries=0;keep.start();$("#note").textContent="";boot()}else{keep.stop();hold("Duraklatıldı.")}},
+      visible(v){if(w)w.postMessage({visible:v});if(v){back=beat=performance.now();tries=0;if(later)boot()}}
+    };
+    boot();
+  });
+}
+
+// Yavaş mod (yedek): MP4 dışı dosyalar ve hızlı modu desteklemeyen tarayıcılar için, oynatarak kaydeder
+async function slow({file,H,sharp}){
+  let ac=null,stopAll=null;const url=URL.createObjectURL(file);
+  try{
+    const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.src=url;
+    await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("Video açılamadı. Format desteklenmiyor olabilir."))});
+    const [w,h]=fit(v.videoWidth,v.videoHeight,H),cv=canvas();cv.width=w;cv.height=h;
+    const gl=makeGL(cv,0,sharp,true),stream=cv.captureStream();
+    ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    try{const s=ac.createMediaElementSource(v),d=ac.createMediaStreamDestination();s.connect(d);d.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+    const mime=window.MediaRecorder&&["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime)throw new Error("Tarayıcın video kaydını desteklemiyor.");
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:H>=2160?36e6:18e6,audioBitsPerSecond:256e3}),chunks=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    let running=true,cancelled=false;
+    const stopped=new Promise((r,no)=>{rec.onstop=r;rec.onerror=()=>no(new Error("Kayıt durdu. 2K’yı dene."))});
+    stopAll=()=>{running=false;v.pause();if(rec.state!=="inactive")rec.stop()};
+    let mine=false;// kullanıcı mı duraklattı
+    const halt=()=>{v.pause();if(rec.state==="recording")rec.pause();held(true)};
+    const cont=async()=>{mine=false;try{await ac.resume();await v.play();if(rec.state==="paused")rec.resume();held(false)}catch(e){held(true,"Durdu. Devam et’e bas.")}};
+    v.onpause=()=>{if(running&&!v.ended)halt()};
+    job={cancel(){cancelled=true;stopAll()},toggle(){if(v.paused)cont();else{mine=true;halt()}},visible(x){if(!x)halt();else if(!mine)cont()}};
+    const loop=()=>{
+      if(!running)return;
+      gl.draw(v,v.videoWidth,v.videoHeight);progress(Math.min(.999,v.currentTime/(v.duration||1)),v.duration||1,w+"×"+h+" · yavaş mod");
+      v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop);
+    };
+    v.onended=()=>setTimeout(stopAll,300);
+    rec.start(1000);await v.play();loop();await stopped;
+    if(cancelled){const e=new Error("iptal");e.code="cancel";throw e}
+    const type=mime.split(";")[0];return {blob:new Blob(chunks,{type}),ext:type==="video/mp4"?"mp4":"webm"};
+  }finally{if(stopAll)try{stopAll()}catch(e){}if(ac)ac.close().catch(()=>{});URL.revokeObjectURL(url)}
+}
+
+async function run(opt,st){
+  const t=performance.now();H=opt.H;file=opt.file;
+  $("#err").textContent=$("#note").textContent="";$("#saved").classList.add("hide");held(false);show("work");
+  $("#pb").style.width="0";$("#pt").textContent="Hazırlanıyor…";
+  ema=P=0;last=away=null;fastMode=true;job={cancel(){}};keep.start();keep.text("Hazırlanıyor…");wake();
+  let ok=false;
+  try{
+    let r;
+    if(!st)await store.begin(opt);
+    try{r=await fast(opt,st)}
+    catch(e){
+      if(e.code!=="slow")throw e;
+      console.warn("yavaş mod:",e.message);store.clear();
+      fastMode=false;ema=0;last=null;$("#note").textContent="Bu dosya hızlı modda açılamadı ("+e.message.replace(/\.$/,"")+"). Yavaş moddayım: sayfadan çıkarsan durur, dönünce devam eder.";
+      r=await slow(opt);
+    }
+    outBlob=r.blob;outName=file.name.replace(/\.[^.]+$/,"")+"_"+H+"p."+r.ext;
+    if($("#pv").src)URL.revokeObjectURL($("#pv").src);
+    $("#pv").src=URL.createObjectURL(outBlob);
+    $("#info").textContent=outName+" · "+(outBlob.size/1048576).toFixed(1)+" MB"+(st?"":" · "+fmt((performance.now()-t)/1000)+" sürdü");
+    $("#saveok").textContent="";ok=true;show("result");
+  }catch(e){
+    store.clear();show("setup");if(e.code!=="cancel")$("#err").textContent=(e&&e.message)||"Bir hata oluştu.";
+  }finally{
+    keep.stop(ok);job=null;try{lock&&lock.release()}catch(e){}lock=null;
+  }
+}
+$("#go").onclick=()=>run({file,H,sharp:+$("#sh").value/100});
+
+// Açılışta yarım kalan iş varsa sor
+store.load().then(s=>{
+  if(!s||job)return;
+  $("#savedt").textContent=(s.st.complete?"Hazır ama kaydedilmemiş: ":"Yarım kalan video: ")+s.opt.file.name+" ("+(s.opt.H>=2160?"4K":"2K")+")";
+  $("#saved").classList.remove("hide");
+  $("#cont").onclick=()=>run(s.opt,s.st);
+  $("#drop").onclick=()=>store.clear();
+});
+</script>
+</body>
+</html>
